@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>New Year Countdown 🎆</title>
+
+<!-- CUTE FONTS -->
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@600&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+
+body{
+  height:100vh;
+  overflow:hidden;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:radial-gradient(circle at top,#1a0033,#050010);
+  font-family:'Poppins',sans-serif;
+  color:#fff;
+}
+
+/* FX LAYER */
+#fx{position:fixed;inset:0;pointer-events:none}
+
+/* CARD */
+.card{
+  width:min(90vw,420px);
+  padding:30px 26px;
+  border-radius:26px;
+  background:rgba(0,0,0,.45);
+  backdrop-filter:blur(8px);
+  box-shadow:0 0 80px rgba(0,0,0,.7);
+  text-align:center;
+  animation:fadeIn 1.2s ease;
+}
+
+@keyframes fadeIn{
+  from{opacity:0;transform:scale(.9)}
+  to{opacity:1;transform:none}
+}
+
+/* COUNTDOWN */
+.timer{
+  font-size:clamp(36px,8vw,58px);
+  letter-spacing:.25em;
+  margin:20px 0;
+  text-shadow:0 0 25px rgba(255,255,255,.4);
+  animation:pulse 1.8s infinite alternate;
+}
+
+@keyframes pulse{to{transform:scale(1.05)}}
+
+.btn{
+  margin-top:16px;
+  padding:14px 36px;
+  border:none;
+  border-radius:999px;
+  background:linear-gradient(45deg,#ff4ecd,#ff9a00);
+  color:#fff;
+  font-size:17px;
+  cursor:pointer;
+  box-shadow:0 0 30px rgba(255,78,205,.6);
+  display:none; /* 👈 ADD THIS LINE */
+}
+
+
+/* HIDDEN NEW YEAR PAGE */
+#reveal{
+  display:none;
+  text-align:center;
+  animation:boomIn 1.2s ease forwards;
+}
+
+@keyframes boomIn{
+  from{opacity:0;transform:scale(.7)}
+  to{opacity:1;transform:scale(1)}
+}
+
+/* TEXT */
+.title{
+  font-size:clamp(38px,7vw,80px);
+  letter-spacing:.15em;
+  background:linear-gradient(90deg,#ffeaa7,#ff9ff3,#a29bfe);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  text-shadow:0 0 35px rgba(255,255,255,.6);
+}
+
+.name{
+  margin-top:20px;
+  font-family:'Great Vibes',cursive;
+  font-size:clamp(48px,8vw,110px);
+  color:#ffb6e6;
+  text-shadow:
+    0 0 30px rgba(255,182,230,.9),
+    0 0 80px rgba(255,182,230,.6);
+}
+
+.hearts{
+  margin-top:14px;
+  font-size:28px;
+  animation:heartBeat 1.4s infinite;
+}
+
+@keyframes heartBeat{
+  0%,100%{transform:scale(1)}
+  50%{transform:scale(1.25)}
+}
+
+/* BALLOONS */
+.balloon{
+  position:absolute;
+  bottom:-120px;
+  width:40px;
+  height:55px;
+  border-radius:50%;
+  animation:float linear forwards;
+}
+.balloon:after{
+  content:"";
+  position:absolute;
+  left:50%;
+  top:55px;
+  width:2px;
+  height:30px;
+  background:#fff;
+}
+
+@keyframes float{
+  to{transform:translateY(-130vh)}
+}
+
+/* FIREWORKS */
+.spark{
+  position:absolute;
+  width:6px;
+  height:6px;
+  border-radius:50%;
+  animation:boom .9s ease-out forwards;
+}
+@keyframes boom{
+  to{transform:translate(var(--x),var(--y));opacity:0}
+}
+</style>
+</head>
+
+<body>
+
+<div id="fx"></div>
+
+<!-- COUNTDOWN PAGE -->
+<div class="card" id="countdownPage">
+  <h2>COUNTDOWN</h2>
+  <div id="timer" class="timer">--:--:--</div>
+  <button class="btn" id="revealBtn">Reveal 🎆</button>
+</div>
+
+<!-- REVEAL PAGE -->
+<div id="reveal">
+  <div class="title">✨ HAPPY NEW YEAR ✨</div>
+  <div class="name">My Cutest Bu 💖</div>
+  <div class="hearts">🎀 💝 💗 🎆</div>
+</div>
+
+<audio id="music" src="music.mp3" loop></audio>
+
+<script>
+/* 🔧 TIME CHANGE HERE ONLY */
+const TARGET_TIME = "2026-01-01T00:00:00";
+
+/* COUNTDOWN */
+const timerEl=document.getElementById("timer");
+setInterval(()=>{
+  const diff=new Date(TARGET_TIME)-new Date();
+  if(diff<=0){
+  timerEl.textContent="00:00:00";
+  document.getElementById("revealBtn").style.display="inline-block";
+  return;
+}
+
+  const h=String(Math.floor(diff/36e5)).padStart(2,"0");
+  const m=String(Math.floor(diff%36e5/6e4)).padStart(2,"0");
+  const s=String(Math.floor(diff%6e4/1000)).padStart(2,"0");
+  timerEl.textContent=`${h}:${m}:${s}`;
+},1000);
+
+/* REVEAL */
+document.getElementById("revealBtn").onclick=()=>{
+  document.getElementById("countdownPage").style.display="none";
+  document.getElementById("reveal").style.display="block";
+  document.getElementById("music").play();
+  fireworks();
+};
+
+/* BALLOONS */
+const fx=document.getElementById("fx");
+setInterval(()=>{
+  const b=document.createElement("div");
+  b.className="balloon";
+  b.style.left=Math.random()*100+"vw";
+  b.style.background=`hsl(${Math.random()*360},80%,60%)`;
+  const d=7+Math.random()*6;
+  b.style.animationDuration=d+"s";
+  fx.appendChild(b);
+  setTimeout(()=>b.remove(),d*1000);
+},150);
+
+/* FIREWORKS */
+function fireworks(){
+  setInterval(()=>{
+    for(let i=0;i<25;i++){
+      const s=document.createElement("div");
+      s.className="spark";
+      s.style.left = Math.random()*100 + "vw";
+      s.style.top  = Math.random()*100 + "vh";
+
+      
+      s.style.background=`hsl(${Math.random()*360},100%,60%)`;
+      s.style.setProperty("--x",(Math.random()*400-200)+"px");
+      s.style.setProperty("--y",(Math.random()*400-200)+"px");
+      fx.appendChild(s);
+      setTimeout(()=>s.remove(),900);
+    }
+  },500);
+}
+</script>
+
+</body>
+</html>
